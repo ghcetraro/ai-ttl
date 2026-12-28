@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Actividad · {{ app_name }}{% endblock %}
+{% block page_title %}Actividad{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Eventos de la interfaz</h2>
+    <button type="button" class="info-btn" data-info-for="info-actividad" aria-label="Más información" title="Más información">i</button>
+  </div>
+  <template id="info-actividad">
+    Ingresos y cambios de tema. El historial de reclamos sigue en Reclamos.
+  </template>
+  {% if not events %}
+  <p class="empty">Todavía no hay eventos.</p>
+  {% else %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Cuándo</th><th>Quién</th><th>Tipo</th><th class="cell-wrap">Detalle</th></tr>
+      </thead>
+      <tbody>
+        {% for row in events %}
+        <tr>
+          <td>{{ row.ts }}</td>
+          <td>{{ row.username }}</td>
+          <td>{{ row.kind }}</td>
+          <td class="cell-wrap">{{ row.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

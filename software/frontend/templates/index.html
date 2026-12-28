@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+{% if flash %}
+<p class="notice {{ flash.level }}">{{ flash.message }}</p>
+{% endif %}
+<section class="panel">
+  <div class="panel-heading"><h2>Estado</h2></div>
+  <div class="cards">
+    <article class="card"><span class="label">Reclamos activos</span><strong>{{ stats.active_claims }}</strong></article>
+    <article class="card"><span class="label">Reglas habilitadas</span><strong>{{ stats.active_policies }}</strong></article>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Reclamos recientes</h2></div>
+  {% if stats.recent_claims %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Ámbito</th><th class="cell-wrap">Título</th><th>Dueño</th><th>Expira</th></tr>
+      </thead>
+      <tbody>
+        {% for c in stats.recent_claims %}
+        <tr>
+          <td><code>{{ c.scope_key }}</code></td>
+          <td class="cell-wrap">{{ c.title or "—" }}</td>
+          <td>{{ c.owner_id }}</td>
+          <td>{{ c.expires_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No hay reclamos activos.</p>
+  {% endif %}
+</section>
+{% endblock %}

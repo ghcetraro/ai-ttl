@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block page_title %}Reclamos{% endblock %}
+{% block page_subtitle %}<p class="subtitle">Activos e historial · retención {{ retention_days }} días · TTL por defecto {{ default_ttl_minutes }} min.</p>{% endblock %}
+{% block content %}
+{% if flash %}<p class="notice {{ flash.level }}">{{ flash.message }}</p>{% endif %}
+<section class="panel tabs" data-tabs data-initial-tab="{{ active_tab }}" data-tabs-storage-key="reclamos">
+  <div class="panel-heading">
+    <h2>Reclamos</h2>
+    <button type="button" class="info-btn" data-info-for="info-reclamos" aria-label="Más información" title="Más información">i</button>
+  </div>
+  <template id="info-reclamos">
+    Reclamo advisory por ámbito (path, slug o proyecto). Un agente lo toma al empezar a trabajar; otro debería consultar antes de editar. El historial conserva cierres; entradas más viejas que {{ retention_days }} días se purgan con <code>CLAIM_HISTORY_RETENTION_DAYS</code>. El TTL por defecto (solapa Configuración) aplica a reclamos nuevos y a heartbeats sin TTL explícito.
+  </template>
+
+  <div class="tabs-list" role="tablist" aria-label="Reclamos activos, historial y configuración">
+    <button type="button" class="tabs-trigger{% if active_tab == 'actuales' %} active{% endif %}" role="tab" data-tab="actuales">Actuales</button>
+    <button type="button" class="tabs-trigger{% if active_tab == 'historial' %} active{% endif %}" role="tab" data-tab="historial" tabindex="-1">Historial</button>
+    <button type="button" class="tabs-trigger{% if active_tab == 'configuracion' %} active{% endif %}" role="tab" data-tab="configuracion" tabindex="-1">Configuración</button>
+  </div>
+
+  <div class="tabs-panel{% if active_tab == 'actuales' %} active{% endif %}" data-tab-panel="actuales"{% if active_tab != 'actuales' %} hidden{% endif %}>
+    <form class="filters" method="get" action="/reclamos">
+      <input type="hidden" name="tab" value="actuales">
+      <label>Buscar <input type="search" name="q_actuales" value="{{ q_actuales }}"></label>
+      <button class="btn secondary" type="submit">Filtrar</button>
+    </form>
+    {% if active_items %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th class="cell-wrap">Ámbito</th>
+            <th class="cell-wrap">Título</th>
+            <th>Dueño</th>
+            <th>Job</th>
+            <th>Expira</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in active_items %}
+          <tr>
+            <td><code>{{ c.id[:8] }}…</code></td>
+            <td>{{ c.scope_type }}</td>
+            <td class="cell-wrap"><code>{{ c.scope_key }}</code></td>
+            <td class="cell-wrap">{{ c.title or "—" }}</td>
+            <td>{{ c.owner_id }}</td>
+            <td>{{ c.hub_job_id or "—" }}</td>
+            <td>{{ c.expires_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">Sin reclamos activos para el filtro.</p>
+    {% endif %}
+    {% if is_admin %}
+    <form class="form-grid" method="post" action="/reclamos/borrar-actuales">
+      <input type="hidden" name="confirmar" value="1">
+      <input type="hidden" name="tab" value="actuales">
+      <p class="hint">Elimina todos los reclamos activos.</p>
+      <div class="form-actions">
+        <button class="btn" type="submit" onclick="return confirm('¿Borrar todos los reclamos activos?');">Borrar reclamos activos</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="tabs-panel{% if active_tab == 'historial' %} active{% endif %}" data-tab-panel="historial"{% if active_tab != 'historial' %} hidden{% endif %}>
+    <form class="filters" method="get" action="/reclamos">
+      <input type="hidden" name="tab" value="historial">
+      <label>Buscar <input type="search" name="q_historial" value="{{ q_historial }}"></label>
+      <button class="btn secondary" type="submit">Filtrar</button>
+    </form>
+    {% if history_items %}
+    <form class="form-grid" method="post" action="/reclamos/borrar-historial">
+      <input type="hidden" name="confirmar" value="1">
+      <input type="hidden" name="tab" value="historial">
+      <p class="hint">Borrado masivo: elimina todas las entradas del historial (no afecta reclamos activos).</p>
+      <div class="form-actions">
+        <button class="btn" type="submit" onclick="return confirm('¿Borrar todo el historial de reclamos?');">Borrar historial (masivo)</button>
+      </div>
+    </form>
+    {% endif %}
+    {% if history_items %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Estado</th>
+            <th class="cell-wrap">Ámbito</th>
+            <th class="cell-wrap">Título</th>
+            <th>Dueño</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th class="cell-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in history_items %}
+          <tr>
+            <td>{{ c.status }}</td>
+            <td class="cell-wrap"><code>{{ c.scope_key }}</code></td>
+            <td class="cell-wrap">{{ c.title or "—" }}</td>
+            <td>{{ c.owner_id }}</td>
+            <td>{{ c.started_at or "—" }}</td>
+            <td>{{ c.ended_at or "—" }}</td>
+            <td class="cell-actions">
+              <form class="inline-actions" method="post" action="/reclamos/borrar-historial-fila" onsubmit="return confirm('¿Borrar esta entrada del historial?');">
+                <input type="hidden" name="claim_id" value="{{ c.id }}">
+                <button class="btn" type="submit">Borrar</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">Sin entradas en el historial.</p>
+    {% endif %}
+  </div>
+
+  <div class="tabs-panel{% if active_tab == 'configuracion' %} active{% endif %}" data-tab-panel="configuracion"{% if active_tab != 'configuracion' %} hidden{% endif %}>
+    <p class="hint">Duración máxima de un reclamo abierto si el agente no indica otro TTL (60 s – 24 h). Los heartbeats renuevan hasta ese plazo.</p>
+    {% if is_admin %}
+    <form class="form-grid" method="post" action="/reclamos/guardar-configuracion">
+      <label>Minutos máximo (abierto)
+        <input type="number" name="ttl_minutes" min="1" max="1440" step="1" value="{{ default_ttl_minutes }}" required>
+      </label>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">Guardar</button>
+      </div>
+    </form>
+    {% else %}
+    <p class="empty">Valor actual: <strong>{{ default_ttl_minutes }}</strong> minutos. Solo un administrador puede modificarlo.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

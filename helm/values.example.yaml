@@ -1,0 +1,27 @@
+# Ejemplo de variables. Este repo no publica un chart.
+# La API necesita PostgreSQL. El panel habla con la API.
+#
+# Reemplazá todos los change-me antes de desplegar.
+
+web:
+  env:
+    APP_SLUG: ai-ttl
+    APP_NAME: AI TTL
+    BACKEND_URL: http://ai-ttl-api:8000
+    API_TOKEN: change-me-token
+    SESSION_SECRET: change-me-session
+    SERVICE_USER: admin
+    SERVICE_PASSWORD: change-me
+    OIDC_ENABLED: "false"
+    LOG_LEVEL: info
+    TZ: America/Argentina/Buenos_Aires
+
+api:
+  env:
+    API_TOKEN: change-me-token
+    DATABASE_URL: postgresql://ai-ttl:change-me@postgres:5432/ai-ttl
+    SERVICE_USER: admin
+    SERVICE_PASSWORD: change-me
+    CLAIM_HISTORY_RETENTION_DAYS: "7"
+    LOG_LEVEL: info
+    TZ: America/Argentina/Buenos_Aires

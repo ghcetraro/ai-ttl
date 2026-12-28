@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block page_title %}Reglas por ámbito{% endblock %}
+{% block page_subtitle %}
+<p class="subtitle">
+  Políticas por ámbito (requirement / prohibition / reminder) que devuelve <code>GET /api/v1/agent-work/check</code>.
+</p>
+{% endblock %}
+{% block content %}
+{% if flash %}<p class="notice {{ flash.level }}">{{ flash.message }}</p>{% endif %}
+<section class="panel">
+  <div class="panel-heading"><h2>Nueva regla</h2></div>
+  <form class="form-grid" method="post" action="/reglas/crear">
+    <label>Nombre <input name="name" required maxlength="120"></label>
+    <label>Ámbito (path/slug) <input name="scope_key" required placeholder="apps/mi-servicio"></label>
+    <label>Match
+      <select name="scope_match">
+        <option value="prefix">prefix</option>
+        <option value="exact">exact</option>
+        <option value="glob">glob</option>
+      </select>
+    </label>
+    <label>Tipo
+      <select name="policy_kind">
+        <option value="requirement">requirement</option>
+        <option value="prohibition">prohibition</option>
+        <option value="reminder">reminder</option>
+      </select>
+    </label>
+    <label>Severidad
+      <select name="severity">
+        <option value="warn">warn</option>
+        <option value="info">info</option>
+        <option value="block">block</option>
+      </select>
+    </label>
+    <label class="full">Texto <textarea name="body" rows="4" required></textarea></label>
+    <div class="form-actions"><button class="btn primary" type="submit">Guardar</button></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Reglas vigentes</h2></div>
+  <form class="filters" method="get" action="/reglas">
+    <label>Buscar <input type="search" name="q" value="{{ q }}"></label>
+    <button class="btn secondary" type="submit">Filtrar</button>
+  </form>
+  {% if policies %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th class="cell-wrap">Ámbito</th>
+          <th>Match</th>
+          <th>Tipo</th>
+          <th>Activa</th>
+          <th class="cell-wrap">Texto</th>
+          <th class="cell-actions">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td class="cell-wrap"><code>{{ p.scope_key }}</code></td>
+          <td>{{ p.scope_match }}</td>
+          <td>{{ p.policy_kind }} / {{ p.severity }}</td>
+          <td>{% if p.enabled %}sí{% else %}no{% endif %}</td>
+          <td class="cell-wrap">{{ p.body }}</td>
+          <td class="cell-actions">
+            <div class="inline-actions">
+              <a class="btn secondary" href="/reglas/{{ p.id }}/editar">Editar</a>
+              <form method="post" action="/reglas/{{ p.id }}/eliminar" onsubmit="return confirm('¿Eliminar regla?');">
+                <button class="btn secondary" type="submit">Eliminar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">Sin reglas.</p>
+  {% endif %}
+</section>
+{% endblock %}

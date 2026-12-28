@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block page_title %}Editar regla{% endblock %}
+{% block page_subtitle %}
+<p class="subtitle">
+  <a href="/reglas">← Reglas por ámbito</a> · ID {{ policy.id }}
+</p>
+{% endblock %}
+{% block content %}
+{% if flash %}<p class="notice {{ flash.level }}">{{ flash.message }}</p>{% endif %}
+<section class="panel">
+  <div class="panel-heading"><h2>{{ policy.name }}</h2></div>
+  <form class="form-grid" method="post" action="/reglas/{{ policy.id }}/editar">
+    <label>Nombre <input name="name" required maxlength="120" value="{{ policy.name }}"></label>
+    <label>Ámbito (path/slug) <input name="scope_key" required value="{{ policy.scope_key }}"></label>
+    <label>Tipo de ámbito
+      <select name="scope_type">
+        <option value="path"{% if policy.scope_type == 'path' %} selected{% endif %}>path</option>
+        <option value="slug"{% if policy.scope_type == 'slug' %} selected{% endif %}>slug</option>
+        <option value="project"{% if policy.scope_type == 'project' %} selected{% endif %}>project</option>
+      </select>
+    </label>
+    <label>Match
+      <select name="scope_match">
+        <option value="prefix"{% if policy.scope_match == 'prefix' %} selected{% endif %}>prefix</option>
+        <option value="exact"{% if policy.scope_match == 'exact' %} selected{% endif %}>exact</option>
+        <option value="glob"{% if policy.scope_match == 'glob' %} selected{% endif %}>glob</option>
+      </select>
+    </label>
+    <label>Tipo
+      <select name="policy_kind">
+        <option value="requirement"{% if policy.policy_kind == 'requirement' %} selected{% endif %}>requirement</option>
+        <option value="prohibition"{% if policy.policy_kind == 'prohibition' %} selected{% endif %}>prohibition</option>
+        <option value="reminder"{% if policy.policy_kind == 'reminder' %} selected{% endif %}>reminder</option>
+      </select>
+    </label>
+    <label>Severidad
+      <select name="severity">
+        <option value="warn"{% if policy.severity == 'warn' %} selected{% endif %}>warn</option>
+        <option value="info"{% if policy.severity == 'info' %} selected{% endif %}>info</option>
+        <option value="block"{% if policy.severity == 'block' %} selected{% endif %}>block</option>
+      </select>
+    </label>
+    <label class="checkbox full">
+      <input type="checkbox" name="enabled" value="1"{% if policy.enabled %} checked{% endif %}>
+      Regla habilitada
+    </label>
+    <label class="full">Texto <textarea name="body" rows="6" required>{{ policy.body }}</textarea></label>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">Guardar cambios</button>
+      <a class="btn secondary" href="/reglas">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
